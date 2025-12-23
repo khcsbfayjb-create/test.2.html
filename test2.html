@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Asylum</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background-color: #0a0a0a;
+            color: #c0c0c0;
+            overflow-x: hidden;
+            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ff0000' opacity='0.7'/%3E%3C/svg%3E") 16 16, auto;
+        }
+
+        /* Page navigation */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s;
+            min-height: 80vh;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Navigation */
+        .nav-menu {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+            border-bottom: 1px solid #3a0000;
+            margin-bottom: 30px;
+            background: rgba(10, 0, 0, 0.9);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            color: #8b0000;
+            text-decoration: none;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .nav-brand:hover {
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            color: #c0c0c0;
+            text-decoration: none;
+            padding: 5px 10px;
+            border: 1px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            border: 1px solid #8b0000;
+            color: #ff6b6b;
+        }
+
+        .back-btn {
+            background: rgba(58, 0, 0, 0.5);
+            border: 1px solid #8b0000;
+            color: #ff6b6b;
+            padding: 8px 15px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(139, 0, 0, 0.5);
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.3);
+        }
+
+        /* Glitch effect */
+        .glitch {
+            position: relative;
+            animation: glitch 5s infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            2% { transform: translate(-2px, 2px); }
+            4% { transform: translate(-2px, -2px); }
+            6% { transform: translate(2px, 2px); }
+            8% { transform: translate(2px, -2px); }
+            10% { transform: translate(0); }
+            100% { transform: translate(0); }
+        }
+
+        /* Flickering lights */
+        @keyframes flicker {
+            0% { opacity: 0.97; }
+            5% { opacity: 0.9; }
+            10% { opacity: 0.87; }
+            15% { opacity: 0.95; }
+            20% { opacity: 0.82; }
+            25% { opacity: 1; }
+            30% { opacity: 0.72; }
+            35% { opacity: 0.88; }
+            40% { opacity: 0.78; }
+            45% { opacity: 1; }
+            50% { opacity: 0.83; }
+            55% { opacity: 0.97; }
+            60% { opacity: 0.81; }
+            65% { opacity: 1; }
+            70% { opacity: 0.73; }
+            75% { opacity: 0.92; }
+            80% { opacity: 0.81; }
+            85% { opacity: 0.95; }
+            90% { opacity: 0.78; }
+            95% { opacity: 0.88; }
+            100% { opacity: 1; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            animation: flicker 7s infinite;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* Background static */
+        .static {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noise"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noise)" opacity="0.1"/%3E%3C/svg%3E');
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid #3a0000;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 4rem;
+            color: #8b0000;
+            text-shadow: 0 0 10px #ff0000, 0 0 20px #8b0000;
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0a0;
+            letter-spacing: 3px;
+        }
+
+        /* Challenge Grid */
+        .challenge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .challenge-card {
+            background: rgba(20, 0, 0, 0.7);
+            border: 1px solid #3a0000;
+            border-radius: 3px;
+            padding: 25px;
+            position: relative;
+            transition: all 0.3s;
+            overflow: hidden;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            color: inherit;
+        }
+
+        .challenge-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+            border-color: #8b0000;
+            color: inherit;
+        }
+
+        .challenge-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 0, 0.1), transparent);
+            transition: 0.5s;
+        }
+
+        .challenge-card:hover::before {
+            left: 100%;
+        }
+
+        .challenge-level {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #3a0000;
+            color: #ff6b6b;
+            padding: 5px 10px;
+            border-radius: 2px;
+            font-size: 0.8rem;
+        }
+
+        .challenge-title {
+            color: #c94c4c;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #3a0000;
+            padding-bottom: 10px;
+        }
+
+        .challenge-desc {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            color: #b0b0b0;
+        }
+
+        .challenge-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #8b0000;
+            margin-top: 15px;
+        }
+
+        /* Challenge completion indicator */
+        .completed-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #008000;
+            color: #90ee90;
+            padding: 3px 8px;
+            border-radius: 2px;
+            font-size: 0.7rem;
+            display: none;
+        }
+
+        .challenge-card.completed .completed-badge {
+            display: block;
+        }
+
+        /* Challenge Page */
+        .challenge-container {
+            background: rgba(20, 0, 0, 0.7);
+            border: 1px solid #3a0000;
+            padding: 30px;
+            margin-top: 20px;
+        }
+
+        .challenge-header {
+            border-bottom: 1px solid #3a0000;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .challenge-instructions {
+            background: rgba(30, 0, 0, 0.5);
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 3px solid #8b0000;
+        }
+
+        .challenge-prompt {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #3a0000;
+            font-family: monospace;
+            overflow-x: auto;
+        }
+
+        .input-area {
+            margin-bottom: 30px;
+        }
+
+        .challenge-input {
+            width: 100%;
+            background: rgba(10, 0, 0, 0.8);
+            border: 1px solid #3a0000;
+            color: #c0c0c0;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+
+        .challenge-input:focus {
+            outline: none;
+            border-color: #8b0000;
+            box-shadow: 0 0 10px rgba(139, 0, 0, 0.5);
+        }
+
+        .submit-btn {
+            background: linear-gradient(45deg, #3a0000, #8b0000);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(45deg, #8b0000, #3a0000);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.3);
+        }
+
+        .hint-btn {
+            background: transparent;
+            border: 1px solid #3a0000;
+            color: #ff6b6b;
+            padding: 8px 15px;
+            margin-left: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .hint-btn:hover {
+            background: rgba(139, 0, 0, 0.2);
+        }
+
+        .hint-box {
+            background: rgba(30, 0, 0, 0.7);
+            border: 1px dashed #8b0000;
+            padding: 15px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .hint-box.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        /* Progress bar */
+        .progress-container {
+            margin: 40px 0;
+            background: rgba(30, 0, 0, 0.7);
+            border-radius: 3px;
+            padding: 20px;
+            border: 1px solid #3a0000;
+        }
+
+        .progress-title {
+            color: #c94c4c;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background: #1a0000;
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3a0000, #8b0000);
+            width: 23%;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background-image: linear-gradient(90deg, transparent 10%, rgba(255, 255, 255, 0.1) 50%, transparent 90%);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Leaderboard */
+        .leaderboard {
+            background: rgba(20, 0, 0, 0.7);
+            border: 1px solid #3a0000;
+            border-radius: 3px;
+            padding: 25px;
+            margin-bottom: 40px;
+        }
+
+        .leaderboard h2 {
+            color: #c94c4c;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #3a0000;
+            padding-bottom: 10px;
+        }
+
+        .leaderboard-entry {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #2a0000;
+        }
+
+        .leaderboard-entry:nth-child(2) {
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .leaderboard-entry:nth-child(3) {
+            color: #c0c0c0;
+        }
+
+        .leaderboard-entry:nth-child(4) {
+            color: #cd7f32;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            border-top: 1px solid #3a0000;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Secret message */
+        .secret {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 0.7rem;
+            color: #3a0000;
+            transition: color 0.5s;
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        .secret:hover {
+            color: #8b0000;
+        }
+
+        /* Typewriter effect */
+        .typewriter {
+            overflow: hidden;
+            border-right: 2px solid #8b0000;
+            white-space: nowrap;
+            margin: 0 auto;
+            letter-spacing: 2px;
+            animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #8b0000 }
+        }
+
+        /* Flashing warnings */
+        .warning {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            color: #ff0000;
+            font-size: 0.8rem;
+            animation: warningFlash 2s infinite;
+            z-index: 100;
+            display: none;
+        }
+
+        @keyframes warningFlash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Response messages */
+        .response {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 3px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .response.success {
+            background: rgba(0, 30, 0, 0.7);
+            border: 1px solid #008000;
+            color: #90ee90;
+            display: block;
+        }
+
+        .response.error {
+            background: rgba(30, 0, 0, 0.7);
+            border: 1px solid #8b0000;
+            color: #ff6b6b;
+            display: block;
+        }
+
+        /* Laugh animation */
+        @keyframes laughShake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .laugh-effect {
+            animation: laughShake 0.5s;
+        }
+
+        /* Audio player */
+        .audio-player {
+            margin: 20px 0;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border: 1px solid #3a0000;
+        }
+
+        .audio-btn {
+            background: #3a0000;
+            border: none;
+            color: #ff6b6b;
+            padding: 8px 15px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .audio-btn:hover {
+            background: #8b0000;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .challenge-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .nav-links {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="static"></div>
+    
+    <div class="warning" id="warning">WARNING: UNKNOWN ENTITY DETECTED</div>
+    
+    <!-- Navigation -->
+    <div class="nav-menu">
+        <a href="#" class="nav-brand" onclick="showPage('home')">THE ASYLUM</a>
+        <div class="nav-links">
+            <a href="#" class="nav-link" onclick="showPage('home')">Challenges</a>
+            <a href="#" class="nav-link" onclick="showPage('leaderboard')">Leaderboard</a>
+            <a href="#" class="nav-link" onclick="showPage('about')">About</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Home Page (Challenge List) -->
+        <div id="home" class="page active">
+            <header>
+                <h1 class="glitch">THE ASYLUM</h1>
+                <div class="subtitle typewriter">ENTER IF YOU DARE. SOME NEVER LEAVE.</div>
+            </header>
+
+            <div class="progress-container">
+                <div class="progress-title">ASYLUM CORRUPTION LEVEL: <span id="corruption">23%</span></div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div style="margin-top: 10px; font-size: 0.8rem; color: #8b0000;">
+                    <i class="fas fa-skull-crossbones"></i> Complete challenges to increase corruption
+                </div>
+            </div>
+
+            <div class="challenge-grid">
+                <a href="#" class="challenge-card" id="challenge-1-card" onclick="loadChallenge(1)">
+                    <div class="completed-badge">COMPLETED</div>
+                    <div class="challenge-level">LEVEL 1</div>
+                    <h3 class="challenge-title">Whispers in the Dark</h3>
+                    <p class="challenge-desc">Listen carefully to the audio recording and decipher the hidden message. The whispers are getting louder.</p>
+                    <div class="challenge-stats">
+                        <span><i class="fas fa-users"></i> 4,287 completed</span>
+                        <span><i class="fas fa-skull"></i> 34% failure rate</span>
+                    </div>
+                </a>
+
+                <a href="#" class="challenge-card" id="challenge-2-card" onclick="loadChallenge(2)">
+                    <div class="completed-badge">COMPLETED</div>
+                    <div class="challenge-level">LEVEL 2</div>
+                    <h3 class="challenge-title">The Cipher of Madness</h3>
+                    <p class="challenge-desc">Decode the journal of Dr. Blackwood. His notes descend into madness - can you follow?</p>
+                    <div class="challenge-stats">
+                        <span><i class="fas fa-users"></i> 2,451 completed</span>
+                        <span><i class="fas fa-skull"></i> 52% failure rate</span>
+                    </div>
+                </a>
+
+                <a href="#" class="challenge-card" id="challenge-3-card" onclick="loadChallenge(3)">
+                    <div class="completed-badge">COMPLETED</div>
+                    <div class="challenge-level">LEVEL 3</div>
+                    <h3 class="challenge-title">Echoes from Below</h3>
+                    <p class="challenge-desc">Navigate the underground tunnels using only sound cues. Something is down there with you.</p>
+                    <div class="challenge-stats">
+                        <span><i class="fas fa-users"></i> 1,203 completed</span>
+                        <span><i class="fas fa-skull"></i> 67% failure rate</span>
+                    </div>
+                </a>
+
+                <a href="#" class="challenge-card" id="challenge-4-card" onclick="loadChallenge(4)">
+                    <div class="completed-badge">COMPLETED</div>
+                    <div class="challenge-level">LEVEL 4</div>
+                    <h3 class="challenge-title">The Mirror Puzzle</h3>
+                    <p class="challenge-desc">Solve the reflection puzzle. But be careful - what looks back might not be your reflection.</p>
+                    <div class="challenge-stats">
+                        <span><i class="fas fa-users"></i> 842 completed</span>
+                        <span><i class="fas fa-skull"></i> 71% failure rate</span>
+                    </div>
+                </a>
+
+                <a href="#" class="challenge-card" id="challenge-5-card" onclick="loadChallenge(5)">
+                    <div class="completed-badge">COMPLETED</div>
+                    <div class="challenge-level">LEVEL 5</div>
+                    <h3 class="challenge-title">Patient Zero</h3>
+                    <p class="challenge-desc">Identify the original source of the asylum's corruption from fragmented patient records.</p>
+                    <div class="challenge-stats">
+                        <span><i class="fas fa-users"></i> 329 completed</span>
+                        <span><i class="fas fa-skull"></i> 89% failure rate</span>
+                    </div>
+                </a>
+
+                <a href="#" class="challenge-card" id="challenge-6-card" onclick="loadChallenge(6)">
+                    <div class="completed-badge">COMPLETED</div>
+                    <div class="challenge-level">LEVEL 6</div>
+                    <h3 class="challenge-title">The Final Door</h3>
+                    <p class="challenge-desc">The last challenge. What lies beyond the final door? No one who completed it has returned to tell.</p>
+                    <div class="challenge-stats">
+                        <span><i class="fas fa-users"></i> 12 completed</span>
+                        <span><i class="fas fa-skull"></i> 99% failure rate</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Challenge 1 -->
+        <div id="challenge-1" class="page">
+            <button class="back-btn" onclick="showPage('home')"><i class="fas fa-arrow-left"></i> Back to Challenges</button>
+            <div class="challenge-container">
+                <div class="challenge-header">
+                    <h2><span class="glitch">Challenge 1: Whispers in the Dark</span></h2>
+                    <div class="challenge-level">LEVEL 1</div>
+                </div>
+                
+                <div class="challenge-instructions">
+                    <p><i class="fas fa-exclamation-triangle"></i> Listen to the audio carefully. The whispers contain a hidden message. You need to type what you hear.</p>
+                </div>
+                
+                <div class="challenge-prompt">
+                    <p>Audio transcript (partial):</p>
+                    <p style="margin-top: 10px; font-style: italic; color: #a0a0a0;">
+                        "...the walls have ears... █████ knows... find the █████... 
+                        behind patient █████ room... the code is... <strong>whisper</strong>... 
+                        seven... <strong>static</strong>... three... <strong>whisper</strong>... 
+                        zero... <strong>scream</strong>... nine..."
+                    </p>
+                    <p style="margin-top: 20px;">What is the 4-digit code hidden in the whispers?</p>
+                </div>
+                
+                <div class="input-area">
+                    <input type="text" class="challenge-input" id="answer-1" placeholder="Enter the 4-digit code..." maxlength="4">
+                    <button class="submit-btn" onclick="checkAnswer(1)">Submit Answer</button>
+                    <button class="hint-btn" onclick="toggleHint(1)">Need a hint?</button>
+                </div>
+                
+                <div id="hint-1" class="hint-box">
+                    <p><strong>Hint:</strong> Ignore the screams and static. Only listen to the whispered numbers.</p>
+                </div>
+                
+                <div id="response-1" class="response"></div>
+            </div>
+        </div>
+
+        <!-- Challenge 2 -->
+        <div id="challenge-2" class="page">
+            <button class="back-btn" onclick="showPage('home')"><i class="fas fa-arrow-left"></i> Back to Challenges</button>
+            <div class="challenge-container">
+                <div class="challenge-header">
+                    <h2><span class="glitch">Challenge 2: The Cipher of Madness</span></h2>
+                    <div class="challenge-level">LEVEL 2</div>
+                </div>
+                
+                <div class="challenge-instructions">
+                    <p><i class="fas fa-exclamation-triangle"></i> Dr. Blackwood used a simple substitution cipher. Each letter is shifted by a consistent number in the alphabet.</p>
+                </div>
+                
+                <div class="challenge-prompt">
+                    <p>Encrypted text from Dr. Blackwood's journal:</p>
+                    <div class="code-block">
+                        "XIFSF BSF UIFLFZ T. J BN OPU BMPOF. UIFZ XBML UIF IBMMT. 
+                        GJOE UIF QBUJFOU XJUI UIF HSPXO FZFT."
+                    </div>
+                    <p style="margin-top: 20px;">What does the encrypted message say? (Enter the decrypted text)</p>
+                </div>
+                
+                <div class="input-area">
+                    <input type="text" class="challenge-input" id="answer-2" placeholder="Enter the decrypted message...">
+                    <button class="submit-btn" onclick="checkAnswer(2)">Submit Answer</button>
+                    <button class="hint-btn" onclick="toggleHint(2)">Need a hint?</button>
+                </div>
+                
+                <div id="hint-2" class="hint-box">
+                    <p><strong>Hint:</strong> Caesar cipher with shift 1 backward (A→Z, B→A, etc.)</p>
+                </div>
+                
+                <div id="response-2" class="response"></div>
+            </div>
+        </div>
+
+        <!-- Challenge 3 -->
+        <div id="challenge-3" class="page">
+            <button class="back-btn" onclick="showPage('home')"><i class="fas fa-arrow-left"></i> Back to Challenges</button>
+            <div class="challenge-container">
+                <div class="challenge-header">
+                    <h2><span class="glitch">Challenge 3: Echoes from Below</span></h2>
+                    <div class="challenge-level">LEVEL 3</div>
+                </div>
+                
+                <div class="challenge-instructions">
+                    <p><i class="fas fa-exclamation-triangle"></i> Navigate the underground tunnels using sound patterns. Each sound corresponds to a direction.</p>
+                </div>
+                
+                <div class="challenge-prompt">
+                    <p>Sound sequence recorded in the tunnels:</p>
+                    <div class="code-block">
+                        Drip (Left) - Scratch (Right) - Moan (Up) - Whisper (Down)<br>
+                        Sequence: Drip, Moan, Scratch, Whisper, Moan, Drip, Scratch
+                    </div>
+                    <p>The asylum's map shows that starting from Room A, the path is:</p>
+                    <div class="code-block">
+                        Left = L, Right = R, Up = U, Down = D<br>
+                        Room A → (L) → Room B → (U) → Room C → (R) → Room D → (D) → Room E
+                    </div>
+                    <p style="margin-top: 20px;">What is the final room reached after following the sound sequence?</p>
+                </div>
+                
+                <div class="input-area">
+                    <input type="text" class="challenge-input" id="answer-3" placeholder="Enter room letter (A, B, C, D, or E)...">
+                    <button class="submit-btn" onclick="checkAnswer(3)">Submit Answer</button>
+                    <button class="hint-btn" onclick="toggleHint(3)">Need a hint?</button>
+                </div>
+                
+                <div id="hint-3" class="hint-box">
+                    <p><strong>Hint:</strong> Map the sounds to directions: Drip→L, Scratch→R, Moan→U, Whisper→D. Follow the path from Room A.</p>
+                </div>
+                
+                <div id="response-3" class="response"></div>
+            </div>
+        </div>
+
+        <!-- Challenge 4 -->
+        <div id="challenge-4" class="page">
+            <button class="back-btn" onclick="showPage('home')"><i class="fas fa-arrow-left"></i> Back to Challenges</button>
+            <div class="challenge-container">
+                <div class="challenge-header">
+                    <h2><span class="glitch">Challenge 4: The Mirror Puzzle</span></h2>
+                    <div class="challenge-level">LEVEL 4</div>
+                </div>
+                
+                <div class="challenge-instructions">
+                    <p><i class="fas fa-exclamation-triangle"></i> The reflection shows a different message. Read it backwards in the mirror.</p>
+                </div>
+                
+                <div class="challenge-prompt">
+                    <p>Message found on the asylum mirror (written backwards):</p>
+                    <div class="code-block" style="text-align: right; direction: rtl; unicode-bidi: bidi-override;">
+                        .nwod-edis-tfel eht no sdrawkcab daer uoy fI
+                        .elbissopmi eht fo trap a si siht
+                        .yad hcae sdrawkcab gninnur si emit
+                        .doog si tahw dnif uoy fI
+                    </div>
+                    <p style="margin-top: 20px;">What is the hidden message? (Enter the first word)</p>
+                </div>
+                
+                <div class="input-area">
+                    <input type="text" class="challenge-input" id="answer-4" placeholder="Enter the first word of the message...">
+                    <button class="submit-btn" onclick="checkAnswer(4)">Submit Answer</button>
+                    <button class="hint-btn" onclick="toggleHint(4)">Need a hint?</button>
+                </div>
+                
+                <div id="hint-4" class="hint-box">
+                    <p><strong>Hint:</strong> Read the text from right to left. Or hold it up to a mirror!</p>
+                </div>
+                
+                <div id="response-4" class="response"></div>
+            </div>
+        </div>
+
+        <!-- Challenge 5 -->
+        <div id="challenge-5" class="page">
+            <button class="back-btn" onclick="showPage('home')"><i class="fas fa-arrow-left"></i> Back to Challenges</button>
+            <div class="challenge-container">
+                <div class="challenge-header">
+                    <h2><span class="glitch">Challenge 5: Patient Zero</span></h2>
+                    <div class="challenge-level">LEVEL 5</div>
+                </div>
+                
+                <div class="challenge-instructions">
+                    <p><i class="fas fa-exclamation-triangle"></i> Analyze the patient records to find the first infected patient.</p>
+                </div>
+                
+                <div class="challenge-prompt">
+                    <p>Patient admission records:</p>
+                    <div class="code-block">
+                        Patient 001: Admitted Jan 12, 1984 - DIAGNOSIS: Schizophrenia<br>
+                        Patient 002: Admitted Feb 3, 1984 - DIAGNOSIS: Paranoia<br>
+                        Patient 003: Admitted Mar 15, 1984 - DIAGNOSIS: Unknown<br>
+                        Patient 004: Admitted Apr 1, 1984 - DIAGNOSIS: Multiple Personality<br>
+                        Patient 005: Admitted May 9, 1984 - DIAGNOSIS: Amnesia<br><br>
+                        
+                        First reported supernatural incident: March 20, 1984<br>
+                        Patient 003's diagnosis was changed to "Contagious Madness" on March 25, 1984
+                    </div>
+                    <p style="margin-top: 20px;">Who was Patient Zero? (Enter patient number: 001, 002, 003, 004, or 005)</p>
+                </div>
+                
+                <div class="input-area">
+                    <input type="text" class="challenge-input" id="answer-5" placeholder="Enter patient number...">
+                    <button class="submit-btn" onclick="checkAnswer(5)">Submit Answer</button>
+                    <button class="hint-btn" onclick="toggleHint(5)">Need a hint?</button>
+                </div>
+                
+                <div id="hint-5" class="hint-box">
+                    <p><strong>Hint:</strong> Look at the timeline. Which patient was admitted before the first incident and had their diagnosis changed?</p>
+                </div>
+                
+                <div id="response-5" class="response"></div>
+            </div>
+        </div>
+
+        <!-- Challenge 6 -->
+        <div id="challenge-6" class="page">
+            <button class="back-btn" onclick="showPage('home')"><i class="fas fa-arrow-left"></i> Back to Challenges</button>
+            <div class="challenge-container">
+                <div class="challenge-header">
+                    <h2><span class="glitch">Challenge 6: The Final Door</span></h2>
+                    <div class="challenge-level">LEVEL 6</div>
+                </div>
+                
+                <div class="challenge-instructions">
+                    <p><i class="fas fa-exclamation-triangle"></i> This is the final challenge. Solve the pattern from previous answers.</p>
+                </div>
+                
+                <div class="challenge-prompt">
+                    <p>Combine answers from previous challenges:</p>
+                    <div class="code-block">
+                        Challenge 1 Answer: 7309 (Numbers)<br>
+                        Challenge 2 Answer: WHERE ARE THEY (First three words)<br>
+                        Challenge 3 Answer: C (Room letter)<br>
+                        Challenge 4 Answer: IF (First word)<br>
+                        Challenge 5 Answer: 003 (Patient number)
+                    </div>
+                    <p>Look at the pattern:</p>
+                    <div class="code-block">
+                        7 3 0 9<br>
+                        W H E R E   A R E   T H E Y<br>
+                        C<br>
+                        I F<br>
+                        0 0 3
+                    </div>
+                    <p style="margin-top: 20px;">Take the first character/number from each answer. What do they spell?</p>
+                </div>
+                
+                <div class="input-area">
+                    <input type="text" class="challenge-input" id="answer-6" placeholder="Enter the combined message...">
+                    <button class="submit-btn" onclick="checkAnswer(6)">Submit Answer</button>
+                    <button class="hint-btn" onclick="toggleHint(6)">Need a hint?</button>
+                </div>
+                
+                <div id="hint-6" class="hint-box">
+                    <p><strong>Hint:</strong> Combine: 7 + W + C + I + 0 = ? Read it as letters/numbers: 7WCI0</p>
+                </div>
+                
+                <div id="response-6" class="response"></div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Page -->
+        <div id="leaderboard" class="page">
+            <button class="back-btn" onclick="showPage('home')"><i class="fas fa-arrow-left"></i> Back to Challenges</button>
+            <div class="leaderboard">
+                <h2><i class="fas fa-ghost"></i> CURRENT VICTIMS</h2>
+                <div class="leaderboard-entry">
+                    <span>1. USER_███████</span>
+                    <span>LEVEL 6</span>
+                </div>
+                <div class="leaderboard-entry">
+                    <span>2. ████████</span>
+                    <span>LEVEL 5</span>
+                </div>
+                <div class="leaderboard-entry">
+                    <span>3. SHADOW_WALKER</span>
+                    <span>LEVEL 5</span>
+                </div>
+                <div class="leaderboard-entry">
+                    <span>4. VOID_GAZER</span>
+                    <span>LEVEL 4</span>
+                </div>
+                <div class="leaderboard-entry">
+                    <span>5. WHISPER</span>
+                    <span>LEVEL 4</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Page -->
+        <div id="about" class="page">
+            <button class="back-btn" onclick="showPage('home')"><i class="fas fa-arrow-left"></i> Back to Challenges</button>
+            <div class="challenge-container">
+                <h2>About The Asylum</h2>
+                <p style="margin: 20px 0; line-height: 1.6;">
+                    Welcome to The Asylum, a series of psychological horror challenges designed to test your mind and nerves. 
+                    Each challenge presents a puzzle wrapped in an unsettling narrative inspired by abandoned asylums and 
+                    the mysteries they contain.
+                </p>
+                <p style="margin: 20px 0; line-height: 1.6;">
+                    The Asylum was once a functioning mental institution until a series of unexplained events led to its 
+                    abandonment. Now, digital explorers like yourself can attempt to uncover its secrets... if you dare.
+                </p>
+                <p style="margin: 20px 0; line-height: 1.6; color: #8b0000;">
+                    <i class="fas fa-exclamation-triangle"></i> WARNING: These challenges contain disturbing content and 
+                    psychological horror elements. Proceed with caution.
+                </p>
+            </div>
+        </div>
+
+        <footer>
+            <p>The Asylum Challenge &copy; <span id="current-year"></span> | This site is not responsible for any psychological effects</p>
+            <p style="margin-top: 10px; font-size: 0.7rem; color: #3a0000;">
+                <i class="fas fa-exclamation-triangle"></i> If you experience persistent nightmares, paranoia, or hear whispering, please seek professional help.
+            </p>
+        </footer>
+
+        <div class="secret" id="secret">HELP ME</div>
+    </div>
+
+    <script>
+        // Set current year
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // Completed challenges tracker
+        let completedChallenges = JSON.parse(localStorage.getItem('asylumCompleted')) || [];
+
+        // Answer key (case insensitive)
+        const answers = {
+            1: "7309",
+            2: "WHERE ARE THEY S. I AM NOT ALONE. THEY WALK THE HALLS. FIND THE PATIENT WITH THE BROWN EYES.",
+            3: "C",
+            4: "IF",
+            5: "003",
+            6: "7WCI0"
+        };
+
+        // Simplified answers for checking (just key parts)
+        const answerChecks = {
+            1: "7309",
+            2: "WHERE ARE THEY",
+            3: "C",
+            4: "IF",
+            5: "003",
+            6: "7WCI0"
+        };
+
+        // Page navigation
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update completed badges
+            updateCompletedBadges();
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Challenge loading
+        function loadChallenge(challengeNumber) {
+            showPage('challenge-' + challengeNumber);
+        }
+
+        // Answer checking with creepy laughing sound
+        function checkAnswer(challengeNumber) {
+            const input = document.getElementById('answer-' + challengeNumber);
+            const response = document.getElementById('response-' + challengeNumber);
+            let userAnswer = input.value.trim().toUpperCase();
+            
+            // Clear previous response
+            response.className = 'response';
+            response.textContent = '';
+            
+            if (!userAnswer) {
+                response.textContent = 'Please enter an answer.';
+                response.className = 'response error';
+                return;
+            }
+            
+            // Special handling for challenge 2 (partial match)
+            let isCorrect = false;
+            if (challengeNumber === 2) {
+                isCorrect = userAnswer.includes(answerChecks[2]);
+            } else {
+                isCorrect = userAnswer === answerChecks[challengeNumber];
+            }
+            
+            if (isCorrect) {
+                response.textContent = '✓ CORRECT! The entity acknowledges your progress...';
+                response.className = 'response success';
+                
+                // Mark challenge as completed
+                if (!completedChallenges.includes(challengeNumber)) {
+                    completedChallenges.push(challengeNumber);
+                    localStorage.setItem('asylumCompleted', JSON.stringify(completedChallenges));
+                    
+                    // Play creepy laughing sound
+                    playCreepyLaugh();
+                    
+                    // Add laugh effect to page
+                    document.body.classList.add('laugh-effect');
+                    setTimeout(() => {
+                        document.body.classList.remove('laugh-effect');
+                    }, 500);
+                }
+                
+                // Increase corruption level
+                increaseCorruption();
+                
+                // Show a glitch effect
+                triggerGlitch();
+                
+                // Auto-return to home after delay
+                setTimeout(() => {
+                    if (challengeNumber !== 6) {
+                        showPage('home');
+                    }
+                }, 3000);
+                
+            } else {
+                response.textContent = '✗ INCORRECT. The whispers grow louder... Try again.';
+                response.className = 'response error';
+                
+                // Random chance for warning
+                if (Math.random() > 0.7) {
+                    document.getElementById('warning').style.display = 'block';
+                    setTimeout(() => {
+                        document.getElementById('warning').style.display = 'none';
+                    }, 2000);
+                }
+            }
+            
+            // Scroll to response
+            response.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Creepy laughing sound using Web Audio API
+        function playCreepyLaugh() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                // Create a creepy laughing pattern
+                oscillator.type = 'sawtooth';
+                oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.5);
+                oscillator.frequency.setValueAtTime(150, audioContext.currentTime + 0.6);
+                oscillator.frequency.exponentialRampToValueAtTime(80, audioContext.currentTime + 1.1);
+                oscillator.frequency.setValueAtTime(120, audioContext.currentTime + 1.2);
+                oscillator.frequency.exponentialRampToValueAtTime(60, audioContext.currentTime + 1.7);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 2);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 2);
+                
+                // Add some reverb
+                const convolver = audioContext.createConvolver();
+                // Simple impulse response for reverb
+                const bufferSize = audioContext.sampleRate * 2;
+                const buffer = audioContext.createBuffer(2, bufferSize, audioContext.sampleRate);
+                for (let channel = 0; channel < 2; channel++) {
+                    const data = buffer.getChannelData(channel);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 10);
+                    }
+                }
+                convolver.buffer = buffer;
+                
+                // Disconnect and reconnect with convolver
+                oscillator.disconnect();
+                oscillator.connect(convolver);
+                convolver.connect(gainNode);
+                
+            } catch (e) {
+                console.log('Audio error:', e);
+                // Fallback: Show text indication
+                const laughText = document.createElement('div');
+                laughText.style.position = 'fixed';
+                laughText.style.top = '50%';
+                laughText.style.left = '50%';
+                laughText.style.transform = 'translate(-50%, -50%)';
+                laughText.style.color = '#ff0000';
+                laughText.style.fontSize = '3rem';
+                laughText.style.zIndex = '10000';
+                laughText.textContent = 'HA HA HA...';
+                laughText.style.textShadow = '0 0 20px #ff0000';
+                document.body.appendChild(laughText);
+                
+                setTimeout(() => {
+                    document.body.removeChild(laughText);
+                }, 2000);
+            }
+        }
+
+        function toggleHint(challengeNumber) {
+            const hint = document.getElementById('hint-' + challengeNumber);
+            hint.classList.toggle('show');
+        }
+
+        // Update completed badges
+        function updateCompletedBadges() {
+            completedChallenges.forEach(challengeNumber => {
+                const card = document.getElementById('challenge-' + challengeNumber + '-card');
+                if (card) {
+                    card.classList.add('completed');
+                }
+            });
+        }
+
+        // Corruption level system
+        let corruption = 23;
+        
+        function increaseCorruption() {
+            corruption += Math.floor(Math.random() * 10) + 5;
+            if (corruption > 100) corruption = 100;
+            
+            document.getElementById('corruption').textContent = corruption + '%';
+            document.getElementById('progress-fill').style.width = corruption + '%';
+            
+            // Visual effect
+            document.body.style.backgroundColor = '#0a0a0a';
+            setTimeout(() => {
+                document.body.style.backgroundColor = '';
+            }, 100);
+            
+            // More intense effect at higher corruption
+            if (corruption > 50) {
+                triggerIntenseGlitch();
+            }
+            if (corruption > 75) {
+                document.getElementById('warning').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('warning').style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // Random glitch effect
+        function textGlitch() {
+            const titles = document.querySelectorAll('.challenge-title, h1, h2, .glitch');
+            titles.forEach(title => {
+                if (Math.random() > 0.7) {
+                    const originalText = title.textContent;
+                    title.textContent = originalText.split('').map(char => 
+                        Math.random() > 0.9 ? '█' : char
+                    ).join('');
+                    
+                    setTimeout(() => {
+                        title.textContent = originalText;
+                    }, 100);
+                }
+            });
+        }
+
+        function triggerGlitch() {
+            // Trigger multiple glitches
+            for (let i = 0; i < 5; i++) {
+                setTimeout(textGlitch, i * 50);
+            }
+        }
+
+        function triggerIntenseGlitch() {
+            // More intense glitch effect
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    document.querySelectorAll('*').forEach(el => {
+                        if (Math.random() > 0.9) {
+                            const originalColor = el.style.color;
+                            el.style.color = '#ff0000';
+                            setTimeout(() => {
+                                el.style.color = originalColor;
+                            }, 50);
+                        }
+                    });
+                }, i * 100);
+            }
+        }
+
+        // Random warning flashes
+        function randomWarning() {
+            const warning = document.getElementById('warning');
+            if (Math.random() > 0.95) {
+                warning.style.display = 'block';
+                setTimeout(() => {
+                    warning.style.display = 'none';
+                }, 2000);
+            }
+        }
+
+        // Progress bar animation
+        function animateProgress() {
+            const progress = document.getElementById('progress-fill');
+            let width = corruption;
+            
+            // Randomly fluctuate progress
+            setInterval(() => {
+                if (Math.random() > 0.8 && width < corruption + 10) {
+                    width += 0.1;
+                    progress.style.width = width + '%';
+                }
+                
+                // Occasionally reset to actual corruption
+                if (Math.random() > 0.99 && width > corruption + 5) {
+                    width = corruption + Math.random() * 5;
+                }
+            }, 500);
+        }
+
+        // Secret message interaction
+        document.getElementById('secret').addEventListener('click', function() {
+            this.textContent = 'THEY ARE WATCHING';
+            this.style.color = '#ff0000';
+            this.style.fontSize = '1rem';
+            
+            setTimeout(() => {
+                this.textContent = 'HELP ME';
+                this.style.color = '';
+                this.style.fontSize = '';
+            }, 3000);
+            
+            // Trigger warning
+            document.getElementById('warning').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('warning').style.display = 'none';
+            }, 4000);
+        });
+
+        // Random page flicker
+        function pageFlicker() {
+            if (Math.random() > 0.97) {
+                document.body.style.backgroundColor = '#000000';
+                setTimeout(() => {
+                    document.body.style.backgroundColor = '';
+                }, 50);
+            }
+        }
+
+        // Mouse trail effect
+        let trail = [];
+        document.addEventListener('mousemove', function(e) {
+            if (Math.random() > 0.7) {
+                const dot = document.createElement('div');
+                dot.style.position = 'fixed';
+                dot.style.left = e.pageX + 'px';
+                dot.style.top = e.pageY + 'px';
+                dot.style.width = '3px';
+                dot.style.height = '3px';
+                dot.style.backgroundColor = '#8b0000';
+                dot.style.borderRadius = '50%';
+                dot.style.pointerEvents = 'none';
+                dot.style.zIndex = '9999';
+                document.body.appendChild(dot);
+                
+                trail.push(dot);
+                
+                // Remove old dots
+                if (trail.length > 10) {
+                    const oldDot = trail.shift();
+                    setTimeout(() => {
+                        if (oldDot && oldDot.parentNode) {
+                            oldDot.parentNode.removeChild(oldDot);
+                        }
+                    }, 1000);
+                }
+            }
+        });
+
+        // Initialize
+        function init() {
+            // Update completed challenges from localStorage
+            completedChallenges = JSON.parse(localStorage.getItem('asylumCompleted')) || [];
+            updateCompletedBadges();
+            
+            // Set corruption based on completed challenges
+            corruption = 23 + (completedChallenges.length * 12);
+            if (corruption > 100) corruption = 100;
+            document.getElementById('corruption').textContent = corruption + '%';
+            document.getElementById('progress-fill').style.width = corruption + '%';
+            
+            // Start effects
+            setInterval(textGlitch, 300);
+            setInterval(randomWarning, 100);
+            setInterval(pageFlicker, 100);
+            animateProgress();
+        }
+
+        // Initialize on load
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
